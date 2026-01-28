@@ -1,0 +1,120 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Rice Leaf LCC AI</title>
+
+  <!-- 1) ต้องโหลด tfjs ก่อน -->
+  <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.10.0/dist/tf.min.js"></script>
+
+  <!-- 2) แล้วค่อยโหลด teachablemachine -->
+  <script src="https://cdn.jsdelivr.net/npm/@teachablemachine/image@0.8/dist/teachablemachine-image.min.js"></script>
+
+  <style>
+    body { font-family: sans-serif; padding: 12px; }
+    #webcam-container, #label-container { margin-top: 12px; }
+    .card { padding: 10px; border: 1px solid #ddd; border-radius: 10px; margin-top: 10px; }
+    .big { font-size: 22px; font-weight: 700; }
+  </style>
+</head>
+<body>
+  <h2>AI เทียบสีใบข้าว (LCC 1–6)</h2>
+
+  <button id="startBtn">เริ่มเปิดกล้อง</button>
+
+  <div id="webcam-container" class="card"></div>
+
+  <div class="card">
+    <div class="big" id="result">ผลทำนาย: -</div>
+    <div id="recommend">คำแนะนำ: -</div>
+  </div>
+
+  <div id="label-container" class="card"></div>
+
+<script>
+  // 1) ใส่ URL โมเดลจาก Teachable Machine (กรณี Upload my model)
+  const URL = "https://teachablemachine.withgoogle.com/models/X8-zbpxn8/"; 
+  // ตัวอย่างหน้าตาจะคล้าย: https://teachablemachine.withgoogle.com/models/XXXXXX/
+
+  let model, webcam, labelContainer, maxPredictions;
+  let lastLabel = null;
+  let stableCount = 0;
+
+  function recommendationFromLCC(label){
+    // label เช่น "LCC1"..."LCC6"
+    const n = parseInt(label.replace("LCC",""), 10);
+    if (n <= 2) return "ขาดไนโตรเจน (ควรพิจารณาใส่ปุ๋ย N เพิ่ม)";
+    if (n === 3) return "ขาดเล็กน้อย (ใส่เพิ่มเล็กน้อยตามคำแนะนำ)";
+    if (n === 4) return "เพียงพอ (ไม่จำเป็นต้องใส่เพิ่ม)";
+    if (n === 5) return "มาก (หลีกเลี่ยงการใส่เพิ่ม)";
+    return "มากเกินไป (ไม่ควรใส่เพิ่ม)";
+  }
+
+  async function init() {
+    const modelURL = URL + "model.json";
+    const metadataURL = URL + "metadata.json";
+
+    model = await tmImage.load(modelURL, metadataURL);
+    maxPredictions = model.getTotalClasses();
+
+    // ขอใช้กล้อง
+    const flip = false; // กล้องหลังมือถือ: false
+    webcam = new tmImage.Webcam(320, 240, flip);
+    await webcam.setup({ facingMode: "environment" });
+    await webcam.play();
+    window.requestAnimationFrame(loop);
+
+    document.getElementById("webcam-container").appendChild(webcam.canvas);
+
+    labelContainer = document.getElementById("label-container");
+    labelContainer.innerHTML = "";
+    for (let i = 0; i < maxPredictions; i++) {
+      labelContainer.appendChild(document.createElement("div"));
+    }
+  }
+
+  async function loop() {
+    webcam.update();
+    await predict();
+    window.requestAnimationFrame(loop);
+  }
+
+  async function predict() {
+    const prediction = await model.predict(webcam.canvas);
+
+    // หาคลาสที่ความน่าจะเป็นสูงสุด
+    let best = prediction[0];
+    for (const p of prediction) if (p.probability > best.probability) best = p;
+
+    // ทำให้ผลนิ่งขึ้น: ต้องทำนายซ้ำได้ label เดิม 5 เฟรมติดกัน
+    const currentLabel = best.className;
+    if (currentLabel === lastLabel) stableCount++;
+    else { stableCount = 0; lastLabel = currentLabel; }
+
+    // แสดงค่าทุกคลาส
+    for (let i = 0; i < maxPredictions; i++) {
+      const p = prediction[i];
+      labelContainer.childNodes[i].innerHTML =
+        `${p.className}: ${(p.probability * 100).toFixed(1)}%`;
+    }
+
+    if (stableCount >= 5) {
+      document.getElementById("result").innerText =
+        `ผลทำนาย: ${best.className} (${(best.probability*100).toFixed(0)}%)`;
+      document.getElementById("recommend").innerText =
+        `คำแนะนำ: ${recommendationFromLCC(best.className)}`;
+    }
+  }
+
+  document.getElementById("startBtn").addEventListener("click", async () => {
+    document.getElementById("startBtn").disabled = true;
+    try { await init(); }
+    catch (e) {
+      alert("เปิดกล้องไม่สำเร็จ: " + e);
+      document.getElementById("startBtn").disabled = false;
+    }
+  });
+</script>
+</body>
+</html>
