@@ -2,21 +2,21 @@
   {
     "id": 1,
     "name": "เช้า",
-    "url": "https://teachablemachine.withgoogle.com/models/dERP3Wc7a/",
+    "url": "https://teachablemachine.withgoogle.com/models/49V7_1jYn/",
     "startHour": 6,
     "endHour": 10
   },
   {
     "id": 2,
     "name": "กลางวัน",
-    "url": "https://teachablemachine.withgoogle.com/models/dERP3Wc7a/",
+    "url": "https://teachablemachine.withgoogle.com/models/0IXR_q1F0/",
     "startHour": 11,
     "endHour": 15
   },
   {
     "id": 3,
     "name": "เย็น",
-    "url": "https://teachablemachine.withgoogle.com/models/dERP3Wc7a/",
+    "url": "https://teachablemachine.withgoogle.com/models/_pmGpG6VR/",
     "startHour": 16,
     "endHour": 19
   }
