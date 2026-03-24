@@ -52,9 +52,9 @@ function renderModelOptions() {
 // ===== Recommendation =====
 function recommendationFromLCC(label) {
   const n = parseInt(label.replace(/\D/g, ""), 10);
-  if (n <= 2) return "ขาดไนโตรเจน (ควรพิจารณาใส่ปุ๋ย N เพิ่ม)";
-  if (n === 3) return "ขาดเล็กน้อย (ใส่เพิ่มเล็กน้อยตามคำแนะนำ)";
-  if (n === 4) return "เพียงพอ (ไม่จำเป็นต้องใส่เพิ่ม)";
+  if (n <= 2) return "ควร ใส่ปุ๋ยยูเรีย 12 กก/ไร่";
+  if (n === 3) return "ควร ใส่ปุ๋ยยูเรีย 8.5 กก/ไร่";
+  if (n === 4) return "เพียงพอไม่จำเป็นต้องใส่เพิ่ม";
   if (n === 5) return "มาก (หลีกเลี่ยงการใส่เพิ่ม)";
   return "มากเกินไป (ไม่ควรใส่เพิ่ม)";
 }
